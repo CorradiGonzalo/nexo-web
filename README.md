@@ -20,3 +20,4 @@ No hay carpeta de build: el directorio a publicar es la raíz del repo y el arch
 
 - Email de contacto: hoy `corradi.gonzalo@gmail.com` (aparece en el formulario y en el pie de página).
 - WhatsApp: número `5493541525751`, en los enlaces `https://wa.me/...` y en la variable `WA_NUMBER` del script del formulario.
+"# nexo-web" 
