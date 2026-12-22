@@ -570,12 +570,14 @@
   @media (max-width:600px){.wa-float{width:54px;height:54px;}.wa-float .wa-tip{display:none;}}
   @media (prefers-reduced-motion: reduce){.wa-float::before{animation:none;opacity:0;}}
 
-  /* ---------- Contacto: el cohete pasa y aparece el formulario ---------- */
+  /* ---------- Contacto: despegue al entrar + cohete al enviar ---------- */
   .ct{position:relative;background:var(--bg);}
-  .ct-pin{position:relative;padding:90px 0;overflow:hidden;display:flex;align-items:center;}
+  .ct-pin{position:relative;padding:96px 0 96px;overflow:hidden;display:flex;align-items:center;}
   .ct-rain{position:absolute;inset:0;width:100%;height:100%;opacity:.6;pointer-events:none;}
+  .ct-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;}
   .ct-veil{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(5,7,12,.55),rgba(5,7,12,.15) 70%),linear-gradient(180deg,var(--bg),transparent 18%,transparent 82%,var(--bg));}
-  .ct-inner{position:relative;width:100%;display:flex;justify-content:center;}
+  .ct-inner{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;z-index:3;}
+  .ct-head{margin:0 0 30px;text-align:center;font:700 clamp(30px,4.6vw,52px)/1.06 'Space Grotesk',sans-serif;letter-spacing:-.02em;color:var(--ink);text-shadow:0 0 30px rgba(60,120,255,.55);}
   .ct-card{position:relative;width:100%;max-width:760px;padding:40px;border-radius:24px;background:rgba(9,14,26,.86);
     border:1px solid rgba(96,150,255,.28);box-shadow:0 0 0 1px rgba(20,71,230,.15),0 30px 80px rgba(0,0,0,.55),0 0 60px rgba(40,100,255,.14);backdrop-filter:blur(6px);}
   .ct-card h2{font:700 clamp(26px,3.4vw,38px)/1.12 'Space Grotesk',sans-serif;letter-spacing:-.02em;margin:0 0 10px;color:var(--ink);}
@@ -597,18 +599,42 @@
   .ct-mail{font-size:13.5px;color:var(--ink-muted);}
   .ct-mail a{color:#9db4ff;}
   .ct-ok{margin:16px 0 0;color:#4ade80;font-size:14px;}
-  .ct-rocket{position:absolute;left:50%;top:0;width:64px;height:150px;margin-left:-32px;z-index:4;display:none;pointer-events:none;will-change:transform;filter:drop-shadow(0 0 18px rgba(255,150,60,.35));}
-  .ct-rocket svg{width:100%;height:100%;display:block;overflow:visible;}
+  .ct-actions .btn-primary{display:inline-flex;align-items:center;gap:10px;}
+  .ct-btn-rocket{width:18px;height:18px;flex:none;transition:transform .25s ease,opacity .2s ease;}
+  .ct-actions .btn-primary:hover .ct-btn-rocket{transform:translate(2px,-3px) rotate(8deg);}
+  .ct-actions .btn-primary.is-sending{pointer-events:none;}
+  .ct-actions .btn-primary.is-sending .ct-btn-rocket{opacity:0;}
+  .ct-ok a{color:#9db4ff;text-decoration:underline;text-underline-offset:3px;}
+  /* cohete que espera a un costado del formulario y despega al entrar */
+  .ct-rocket,.ct-launch{position:absolute;pointer-events:none;will-change:transform,opacity;filter:drop-shadow(0 0 18px rgba(255,150,60,.35));}
+  .ct-rocket{left:min(calc(50% + 452px),calc(100% - 46px));bottom:92px;width:64px;height:150px;margin-left:-32px;z-index:6;opacity:0;--lift:-1000px;}
+  .ct-launch{left:0;top:0;width:40px;height:94px;margin-left:-20px;z-index:7;opacity:0;--up:-600px;--dx:34px;}
+  .ct-rocket svg,.ct-launch svg{width:100%;height:100%;display:block;overflow:visible;}
   .ct-flame{transform-origin:30px 92px;animation:ctFlame .12s ease-in-out infinite alternate;}
+  .ct-rocket .ct-flame{opacity:.22;transition:opacity .25s ease;}
+  .ct-rocket.is-go .ct-flame{opacity:1;}
   @keyframes ctFlame{from{transform:scaleY(.8) scaleX(.92)}to{transform:scaleY(1.12) scaleX(1.05)}}
-  .ct-prelude{width:min(92vw,720px);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;text-align:center;display:none;pointer-events:none;}
-  .ct-prelude b{display:block;font:700 clamp(30px,5vw,56px)/1.05 'Space Grotesk',sans-serif;letter-spacing:-.02em;color:var(--ink);text-shadow:0 0 30px rgba(60,120,255,.6);}
-  .ct-prelude span{display:block;margin-top:14px;font-size:14px;color:var(--ink-muted);animation:ctBob 1.4s ease-in-out infinite;}
-  @keyframes ctBob{50%{transform:translateY(7px)}}
-  .ct.ct-live{height:210vh;}
-  .ct.ct-live .ct-pin{position:sticky;top:0;height:100vh;padding:0;}
-  .ct.ct-live .ct-rocket,.ct.ct-live .ct-prelude{display:block;}
-  @media (max-width:640px){.ct-card{padding:26px 20px;}.ct-row{grid-template-columns:1fr;}}
+  @keyframes ctShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-1.5px)}40%{transform:translateX(1.5px)}60%{transform:translateX(-1px)}80%{transform:translateX(1px)}}
+  @keyframes ctLift{0%{transform:translate3d(0,0,0);opacity:1}78%{opacity:1}100%{transform:translate3d(0,var(--lift),0);opacity:0}}
+  @keyframes ctLaunch{0%{transform:translate3d(0,6px,0) scale(.35);opacity:0}10%{transform:translate3d(0,0,0) scale(1);opacity:1}18%{transform:translate3d(0,-4px,0) scale(1);opacity:1}78%{opacity:1}100%{transform:translate3d(var(--dx),var(--up),0) rotate(7deg);opacity:0}}
+  html.nx-js .ct-rocket{opacity:1;}
+  html.nx-js .ct:not(.is-go) .ct-rocket{opacity:1;}
+  .ct-rocket.is-go{animation:ctLift 1.55s cubic-bezier(.6,0,.9,.4) .6s forwards;}
+  .ct-rocket.is-go svg{animation:ctShake .6s linear;}
+  .ct-launch.is-go{animation:ctLaunch 1.45s cubic-bezier(.45,0,.85,.4) forwards;}
+  /* el formulario aparece con un fundido cuando el cohete ya despegó */
+  html.nx-js .ct:not(.is-go) .ct-card,html.nx-js .ct:not(.is-go) .ct-head{opacity:0;transform:translateY(26px);}
+  html.nx-js .ct.is-go .ct-head{transition:opacity .8s ease .15s,transform .8s cubic-bezier(.16,1,.3,1) .15s;}
+  html.nx-js .ct.is-go .ct-card{transition:opacity .9s ease 1.05s,transform .9s cubic-bezier(.16,1,.3,1) 1.05s;}
+  @media (max-width:640px){
+    .ct-card{padding:26px 20px;}.ct-row{grid-template-columns:1fr;}
+    .ct-rocket{left:calc(100% - 26px);transform-origin:50% 100%;scale:.72;bottom:80px;}
+    html.nx-js .ct.is-go .ct-card{transition-delay:1.5s;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .ct-rocket,.ct-launch{display:none;}
+    html.nx-js .ct:not(.is-go) .ct-card,html.nx-js .ct:not(.is-go) .ct-head{opacity:1;transform:none;}
+  }
 
   /* ---------- Footer ---------- */
   footer.ft{border-top:1px solid var(--line);padding:56px 0 28px;}
@@ -1217,11 +1243,15 @@
   </section>
   <!-- CONTACTO -->
   <section id="contacto" class="ct">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+      <linearGradient id="ctBody" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9db4ff"/><stop offset=".5" stop-color="#f4f8ff"/><stop offset="1" stop-color="#8aa0e8"/></linearGradient>
+      <linearGradient id="ctFl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#ffb347"/><stop offset="1" stop-color="#ff5a2a" stop-opacity="0"/></linearGradient>
+    </defs></svg>
     <div class="ct-pin" id="ctPin">
       <canvas class="ct-rain" id="ctRain" aria-hidden="true"></canvas>
       <div class="ct-veil"></div>
-      <div class="ct-prelude" id="ctPre" aria-hidden="true"><b>Hagamos despegar tu negocio.</b><span>seguí scrolleando ↓</span></div>
       <div class="wrap ct-inner">
+        <p class="ct-head">Hagamos despegar tu negocio.</p>
         <div class="ct-card" id="ctCard">
           <h2>Contanos qué necesita tu negocio.</h2>
           <p class="ct-sub">Te respondemos nosotros mismos, sin pasar por un call center. Contanos qué tenés hoy y a dónde querés llegar.</p>
@@ -1238,18 +1268,19 @@
             </div>
             <label class="ct-f">Contanos<textarea name="mensaje" placeholder="Qué hacés hoy y qué te gustaría resolver"></textarea></label>
             <div class="ct-actions">
-              <button type="submit" class="btn-primary">Enviar por WhatsApp</button>
+              <button type="submit" class="btn-primary" id="ctSend">
+                <svg class="ct-btn-rocket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c3.5 3 5 7 4.5 12h-9C7 9 8.5 5 12 2Z"/><circle cx="12" cy="9" r="1.6"/><path d="M7.5 14l-3 3.5 3-.5M16.5 14l3 3.5-3-.5M10 18c.3 1.6 1 2.8 2 4 1-1.2 1.7-2.4 2-4"/></svg>
+                <span id="ctSendTxt">Enviar por WhatsApp</span>
+              </button>
               <span class="ct-mail">o escribinos a <a href="mailto:corradi.gonzalo@gmail.com">corradi.gonzalo@gmail.com</a></span>
             </div>
-            <p class="ct-ok" id="ctOk" hidden>Listo, se abrió WhatsApp con tu mensaje. Solo falta que le des enviar.</p>
+            <p class="ct-ok" id="ctOk" hidden>Listo, se abrió WhatsApp con tu mensaje. Solo falta que le des enviar. ¿No se abrió? <a id="ctWaLink" href="#" target="_blank" rel="noopener">Abrilo desde acá</a>.</p>
           </form>
         </div>
-        <div class="ct-rocket" id="ctRocket" aria-hidden="true">
+      </div>
+      <canvas class="ct-fx" id="ctFx" aria-hidden="true"></canvas>
+      <div class="ct-rocket" id="ctRocket" aria-hidden="true">
           <svg viewBox="0 0 60 140">
-            <defs>
-              <linearGradient id="ctBody" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9db4ff"/><stop offset=".5" stop-color="#f4f8ff"/><stop offset="1" stop-color="#8aa0e8"/></linearGradient>
-              <linearGradient id="ctFl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#ffb347"/><stop offset="1" stop-color="#ff5a2a" stop-opacity="0"/></linearGradient>
-            </defs>
             <g class="ct-flame"><path d="M22 92Q30 150 38 92Z" fill="url(#ctFl)"/><path d="M26 92Q30 124 34 92Z" fill="#fff8dc" opacity=".9"/></g>
             <path d="M16 72L1 104L16 98Z" fill="#7b2fe0"/><path d="M44 72L59 104L44 98Z" fill="#7b2fe0"/>
             <path d="M30 2C45 22 47 52 44 86H16C13 52 15 22 30 2Z" fill="url(#ctBody)"/>
@@ -1257,7 +1288,16 @@
             <circle cx="30" cy="40" r="9.5" fill="#0b1220" stroke="#7fd4ff" stroke-width="2.4"/><circle cx="27" cy="37" r="2.4" fill="#7fd4ff" opacity=".7"/>
             <rect x="21" y="86" width="18" height="7" rx="2" fill="#2a3a5c"/>
           </svg>
-        </div>
+      </div>
+      <div class="ct-launch" id="ctLaunch" aria-hidden="true">
+          <svg viewBox="0 0 60 140">
+            <g class="ct-flame"><path d="M22 92Q30 150 38 92Z" fill="url(#ctFl)"/><path d="M26 92Q30 124 34 92Z" fill="#fff8dc" opacity=".9"/></g>
+            <path d="M16 72L1 104L16 98Z" fill="#7b2fe0"/><path d="M44 72L59 104L44 98Z" fill="#7b2fe0"/>
+            <path d="M30 2C45 22 47 52 44 86H16C13 52 15 22 30 2Z" fill="url(#ctBody)"/>
+            <path d="M18 62H42L43 70H17Z" fill="#1447e6" opacity=".9"/>
+            <circle cx="30" cy="40" r="9.5" fill="#0b1220" stroke="#7fd4ff" stroke-width="2.4"/><circle cx="27" cy="37" r="2.4" fill="#7fd4ff" opacity=".7"/>
+            <rect x="21" y="86" width="18" height="7" rx="2" fill="#2a3a5c"/>
+          </svg>
       </div>
     </div>
   </section>
@@ -1701,37 +1741,67 @@
 <script>
 (function(){
   var sec=document.getElementById('contacto'), pin=document.getElementById('ctPin'), card=document.getElementById('ctCard'),
-      rocket=document.getElementById('ctRocket'), pre=document.getElementById('ctPre'), cv=document.getElementById('ctRain');
-  if(!sec||!pin||!card||!cv) return;
+      rocket=document.getElementById('ctRocket'), launch=document.getElementById('ctLaunch'), cv=document.getElementById('ctRain'), fx=document.getElementById('ctFx');
+  if(!sec||!pin||!card||!cv||!fx) return;
   var WA_NUMBER='5493541525751';
   var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var live=false, W=0,H=0, rocketY=1e5, rocketOn=false, lastScroll=0, vis=false, running=false, last=0, dpr=1;
+  var W=0,H=0,vis=false,running=false,last=0,dpr=1,went=false,launching=false;
+  var flyers=[]; /* cohetes en vuelo: {el, ign} */
 
-  /* ---- formulario: arma el mensaje y abre WhatsApp ---- */
-  var form=document.getElementById('ctForm'), ok=document.getElementById('ctOk');
+  /* ---- formulario: el cohete despega y se abre WhatsApp ---- */
+  var form=document.getElementById('ctForm'), ok=document.getElementById('ctOk'), waLink=document.getElementById('ctWaLink'),
+      btn=document.getElementById('ctSend'), btnTxt=document.getElementById('ctSendTxt'), btnIcon=btn.querySelector('.ct-btn-rocket');
+  function openWA(url){
+    waLink.href=url; ok.hidden=false;
+    var w=window.open(url,'_blank'); if(w){ try{w.opener=null;}catch(_){} }
+  }
   form.addEventListener('submit',function(e){
-    e.preventDefault();
-    var f=form.elements, nombre=f.nombre.value.trim(), contacto=f.contacto.value.trim(), bad=false;
+    e.preventDefault(); if(launching) return;
+    var f=form.elements, nombre=f.nombre.value.trim(), contacto=f.contacto.value.trim();
     document.getElementById('ctFn').classList.toggle('err',!nombre); document.getElementById('ctFc').classList.toggle('err',!contacto);
     if(!nombre||!contacto){ (nombre?f.contacto:f.nombre).focus(); return; }
     var need=[].map.call(form.querySelectorAll('input[name=need]:checked'),function(i){return i.value;});
     var msg='Hola, soy '+nombre+'.'+(need.length?' Me interesa: '+need.join(', ')+'.':'')+(f.mensaje.value.trim()?' '+f.mensaje.value.trim():'')+' Mi contacto: '+contacto+'.';
-    window.open('https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(msg),'_blank','noopener');
-    ok.hidden=false;
+    var url='https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(msg);
+    if(reduced||!launch){ openWA(url); return; }
+    launching=true; btn.classList.add('is-sending'); btnTxt.textContent='Despegando…';
+    var b=btnIcon.getBoundingClientRect(), p=pin.getBoundingClientRect(), cx=b.left-p.left+b.width/2, cy=b.top-p.top+b.height/2;
+    launch.style.left=cx+'px'; launch.style.top=(cy-66)+'px';
+    launch.style.setProperty('--up',(-(cy+150))+'px');
+    launch.classList.remove('is-go'); void launch.offsetWidth; launch.classList.add('is-go');
+    fly(launch,false); go();
+    setTimeout(function(){ openWA(url); },850);
+    launch.addEventListener('animationend',function done(){
+      launch.removeEventListener('animationend',done); launch.classList.remove('is-go'); unfly(launch);
+      launching=false; btn.classList.remove('is-sending'); btnTxt.textContent='Enviar por WhatsApp';
+    });
   });
 
-  /* ---- lluvia binaria + chispas del cohete ---- */
-  var ctx=cv.getContext('2d'), cols=[], parts=[], fs=15, cw=13, rows=0;
+  /* ---- canvas: lluvia binaria + humo + chispas ---- */
+  var ctx=cv.getContext('2d'), fctx=fx.getContext('2d'), cols=[], sparks=[], smoke=[], fs=15, cw=13, rows=0;
   function size(){
     var r=cv.getBoundingClientRect(); if(!r.width) return;
     dpr=Math.min(window.devicePixelRatio||1,2); W=r.width; H=r.height;
-    cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); ctx.setTransform(dpr,0,0,dpr,0,0);
+    cv.width=fx.width=Math.round(W*dpr); cv.height=fx.height=Math.round(H*dpr); ctx.setTransform(dpr,0,0,dpr,0,0); fctx.setTransform(dpr,0,0,dpr,0,0);
     rows=Math.ceil(H/fs); cols=[]; var n=Math.ceil(W/cw);
     for(var i=0;i<n;i++) cols.push({x:i*cw,y:Math.random()*(rows+20)-20,v:5+Math.random()*10,L:10+Math.floor(Math.random()*18),g:[]});
     ctx.font='600 '+fs+'px ui-monospace,Menlo,Consolas,monospace'; ctx.textBaseline='top';
-    setup(); draw(0);
+    draw(0);
   }
   function ch(c,r){var g=c.g; if(g[r]===undefined||Math.random()<.02) g[r]=Math.random()<.5?'0':'1'; return g[r];}
+  function fly(el,pad){ flyers.push({el:el,t0:performance.now(),pad:pad}); }
+  function unfly(el){ for(var i=flyers.length-1;i>=0;i--) if(flyers[i].el===el) flyers.splice(i,1); }
+  function emit(fl){
+    var r=fl.el.getBoundingClientRect(), c=cv.getBoundingClientRect(); if(!r.width) return;
+    var x=r.left-c.left+r.width/2, y=r.top-c.top+r.height*.7, age=performance.now()-fl.t0, onPad=fl.pad&&age<600;
+    var steps=1; if(fl.ly!==undefined){ steps=Math.max(1,Math.min(14,Math.ceil(Math.hypot(x-fl.lx,y-fl.ly)/5))); }
+    for(var k=1;k<=steps;k++){
+      var f=steps>1?k/steps:1, px=fl.lx!==undefined?fl.lx+(x-fl.lx)*f:x, py=fl.ly!==undefined?fl.ly+(y-fl.ly)*f:y;
+      if(k===steps||k%2===0) sparks.push({x:px+(Math.random()-.5)*8,y:py,vx:(Math.random()-.5)*(onPad?160:80),vy:(onPad?50:90)+Math.random()*190,l:0,L:.4+Math.random()*.45,s:2+Math.random()*3});
+      smoke.push({x:px+(Math.random()-.5)*(onPad?26:12),y:py+(onPad?10:0),vx:(Math.random()-.5)*(onPad?150:40),vy:onPad?(-8+Math.random()*16):(20+Math.random()*40),l:0,L:.9+Math.random()*.9,s:(onPad?9:7)+Math.random()*7});
+    }
+    fl.lx=x; fl.ly=y;
+  }
   function draw(dt){
     ctx.clearRect(0,0,W,H);
     for(var i=0;i<cols.length;i++){
@@ -1740,49 +1810,46 @@
       for(var k=0;k<c.L;k++){ var r=hr-k; if(r<0||r>=rows) continue; var a=Math.pow(1-k/c.L,1.7);
         ctx.fillStyle=k===0?'rgba(214,240,255,.95)':'rgba(96,180,255,'+(a*.6).toFixed(3)+')'; ctx.fillText(ch(c,r),c.x,r*fs); }
     }
-    /* chispas del escape */
-    if(live&&rocketOn&&performance.now()-lastScroll<160){
-      for(var n=0;n<3;n++) parts.push({x:W/2+(Math.random()-.5)*10,y:rocketY+112,vx:(Math.random()-.5)*90,vy:90+Math.random()*190,l:0,L:.45+Math.random()*.5,s:2+Math.random()*3});
+    if(dt>0) for(var q=0;q<flyers.length;q++) emit(flyers[q]);
+    fctx.clearRect(0,0,W,H);
+    for(var j=smoke.length-1;j>=0;j--){
+      var s=smoke[j]; s.l+=dt; if(s.l>=s.L){smoke.splice(j,1);continue;}
+      s.x+=s.vx*dt; s.y+=s.vy*dt; s.vx*=.985; var t=s.l/s.L;
+      fctx.fillStyle='rgba(168,190,240,'+((1-t)*.17).toFixed(3)+')';
+      fctx.beginPath(); fctx.arc(s.x,s.y,s.s*(1+t*2.2),0,6.283); fctx.fill();
     }
-    ctx.globalCompositeOperation='lighter';
-    for(var j=parts.length-1;j>=0;j--){
-      var p=parts[j]; p.l+=dt; if(p.l>=p.L){parts.splice(j,1);continue;}
-      p.x+=p.vx*dt; p.y+=p.vy*dt; var t=p.l/p.L;
-      ctx.fillStyle=t<.4?'rgba(255,200,90,'+(1-t)+')':'rgba(255,100,50,'+(1-t)*.8+')';
-      ctx.beginPath(); ctx.arc(p.x,p.y,p.s*(1-t*.5),0,6.283); ctx.fill();
+    fctx.globalCompositeOperation='lighter';
+    for(var m=sparks.length-1;m>=0;m--){
+      var p=sparks[m]; p.l+=dt; if(p.l>=p.L){sparks.splice(m,1);continue;}
+      p.x+=p.vx*dt; p.y+=p.vy*dt; var u=p.l/p.L;
+      fctx.fillStyle=u<.4?'rgba(255,200,90,'+(1-u)+')':'rgba(255,100,50,'+(1-u)*.8+')';
+      fctx.beginPath(); fctx.arc(p.x,p.y,p.s*(1-u*.5),0,6.283); fctx.fill();
     }
-    ctx.globalCompositeOperation='source-over';
+    fctx.globalCompositeOperation='source-over';
   }
   function loop(t){ if(!running) return; var dt=Math.min((t-last)/1000,.05); last=t; draw(dt); requestAnimationFrame(loop); }
   function go(){ if(!running&&vis&&!reduced){running=true;last=performance.now();requestAnimationFrame(loop);} }
 
-  /* ---- scroll: el cohete sube y deja el formulario a su paso ---- */
-  function ease(x){return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;}
-  function update(){
-    if(!live) return;
-    var r=sec.getBoundingClientRect(), total=r.height-window.innerHeight, p=Math.max(0,Math.min(1,-r.top/total));
-    var pr=pin.getBoundingClientRect(), cr=card.getBoundingClientRect(), cardTop=cr.top-pr.top, ch=cr.height;
-    var q=Math.max(0,Math.min(1,(p-.1)/.5)), e=ease(q);
-    rocketOn=q>0&&q<1;
-    var y=(H+60)+(-260-(H+60))*e; rocketY=y;
-    rocket.style.transform='translate3d(0,'+y.toFixed(1)+'px,0)'; rocket.style.opacity=(q>0&&q<1)?1:0;
-    var tail=y+100, inset=q<=0?ch:Math.max(0,Math.min(ch,tail-cardTop));
-    if(q>=1) inset=0;
-    card.style.clipPath='inset('+inset.toFixed(1)+'px -40px -40px -40px round 24px)';
-    card.style.pointerEvents=inset>0?'none':'auto';
-    pre.style.opacity=String(Math.max(0,1-p/.09));
+  /* ---- al entrar en pantalla: el cohete despega una sola vez y aparece el formulario ---- */
+  function takeoff(){
+    if(went) return; went=true;
+    sec.classList.add('is-go');
+    if(reduced||!rocket) return;
+    var pr=pin.getBoundingClientRect(), off=Math.max(92,pr.bottom-window.innerHeight+96), distance=pr.height-off+170;
+    rocket.style.bottom=off+'px';
+    rocket.style.setProperty('--lift',(-distance)+'px');
+    rocket.classList.add('is-go'); fly(rocket,true); go();
+    rocket.addEventListener('animationend',function done(e){
+      if(e.target!==rocket) return;
+      rocket.removeEventListener('animationend',done); unfly(rocket);
+    });
   }
-  function setup(){
-    var want=!reduced && window.innerHeight>=640 && card.offsetHeight<=window.innerHeight-140 && 'IntersectionObserver' in window;
-    if(want===live) { update(); return; }
-    live=want; sec.classList.toggle('ct-live',live);
-    if(!live){ card.style.clipPath=''; card.style.pointerEvents=''; rocket.style.opacity=0; }
-    update();
-  }
-  window.addEventListener('scroll',function(){ lastScroll=performance.now(); update(); },{passive:true});
-  window.addEventListener('resize',function(){ setup(); });
+  if(reduced||!('IntersectionObserver' in window)){ sec.classList.add('is-go'); went=true; }
+  else new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting&&e.intersectionRatio>=.3) takeoff(); });
+  },{threshold:[0,.3,.5]}).observe(sec);
+  if('IntersectionObserver' in window) new IntersectionObserver(function(e){vis=e[0].isIntersecting;if(vis&&(flyers.length))go();else if(!vis)running=false;}).observe(sec); else vis=true;
   if('ResizeObserver' in window) new ResizeObserver(size).observe(cv); else window.addEventListener('resize',size);
-  if('IntersectionObserver' in window) new IntersectionObserver(function(e){vis=e[0].isIntersecting;if(vis)go();else running=false;}).observe(sec); else vis=true;
   size();
 })();
 </script>
